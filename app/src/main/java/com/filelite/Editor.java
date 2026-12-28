@@ -282,7 +282,7 @@ public class Editor extends Activity {
             if (lo == 0) from = 0;
             if (to < 0) to = s.length();
             String line = s.substring(from, to);
-            ClipboardManager clip = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            android.content.ClipboardManager clip = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (w <= 1) clip.setPrimaryClip(ClipData.newPlainText("baris", line));
             if (w == 1 || w == 2) {
                 if (to < s.length()) t.delete(from, to + 1);
