@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.filelite'
+    compileSdk 34
+    defaultConfig { applicationId 'com.filelite'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+    signingConfigs {
+        fixed { storeFile file('app.jks'); storePassword 'filelite123'; keyAlias 'app'; keyPassword 'filelite123' }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig file('app.jks').exists() ? signingConfigs.fixed : signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
