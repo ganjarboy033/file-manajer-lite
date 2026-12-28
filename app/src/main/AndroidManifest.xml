@@ -11,6 +11,8 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".Editor" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity android:name=".Viewer" android:configChanges="orientation|screenSize|keyboardHidden"/>
         <provider android:name=".Files" android:authorities="com.filelite.files"
             android:exported="false" android:grantUriPermissions="true"/>
     </application>
