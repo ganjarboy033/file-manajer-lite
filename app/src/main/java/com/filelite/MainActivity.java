@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
+        Music.init(this);
         prefs = getSharedPreferences("set", 0);
         hidden = prefs.getBoolean("hidden", false);
         sort = prefs.getInt("sort", 0);
@@ -137,6 +138,7 @@ public class MainActivity extends Activity {
                 if (!it.dir) info += "  " + Formatter.formatShortFileSize(MainActivity.this, Math.max(0, it.size));
                 t.setBackgroundColor(p.sel.contains(key(it)) ? 0xFF1E4A7A : 0);
                 t.setText((it.dir ? "📁 " : isZip(it.name) ? "🗜 " : "📄 ") + it.name + "\n" + info);
+                Thumbs.set(t, it.file);
                 return t;
             }
         };
@@ -328,6 +330,9 @@ public class MainActivity extends Activity {
 
     void openFile(File f) {
         tools.remember(f);
+        String low = f.getName().toLowerCase();
+        if (low.matches(Video.EXT)) { startActivity(new Intent(this, Video.class).putExtra("path", f.getPath())); return; }
+        if (low.matches(Music.EXT)) { Music.play(this, f); return; }
         String n = f.getName().toLowerCase();
         if (n.endsWith(".sh"))
             new AlertDialog.Builder(this).setTitle(f.getName()).setItems(new String[]{"Edit", "Jalankan"},
@@ -527,7 +532,7 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setItems(m, (d, w) -> {
             Pane p = active;
             switch (w) {
-                case 1: ask("Cari di folder ini", p.filter, false, s -> { p.filter = s; load(p); }); return;
+                case 1: if (p.zip == null) tools.search(p.dir); else ask("Cari di folder ini", p.filter, false, s -> { p.filter = s; load(p); }); return;
                 case 2: ask("Saring: .jpg atau >10 (MB), kosong = semua", saring, false, s -> {
                     s = s.toLowerCase();
                     saring = s.startsWith(">") && !s.matches(">\\s*\\d{1,9}") ? "" : s;

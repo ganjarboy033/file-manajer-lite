@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.filelite'
     compileSdk 34
-    defaultConfig { applicationId 'com.filelite'; minSdk 24; targetSdk 34; versionCode 5; versionName '1.4' }
+    defaultConfig { applicationId 'com.filelite'; minSdk 24; targetSdk 34; versionCode 7; versionName '1.6' }
     signingConfigs {
         fixed { storeFile file('app.jks'); storePassword 'filelite123'; keyAlias 'app'; keyPassword 'filelite123' }
     }

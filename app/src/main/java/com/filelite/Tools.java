@@ -120,6 +120,64 @@ class Tools {
             .setNeutralButton("Bersihkan riwayat", (d, w) -> m.prefs.edit().remove("recent").apply()).show();
     }
 
+    // ---------- cari sampai ke subfolder ----------
+    void search(File root) {
+        LinearLayout box = m.col(LinearLayout.VERTICAL);
+        EditText e = new EditText(m);
+        e.setSingleLine(); e.setHint("Nama atau .ekstensi");
+        CheckBox isi = new CheckBox(m);
+        isi.setText("Cari juga di isi file teks (maks. 1 MB)");
+        box.addView(e); box.addView(isi);
+        dialog("Cari di " + root.getName() + " + subfolder").setView(box).setNegativeButton("Batal", null)
+            .setPositiveButton("Cari", (d, w) -> {
+                String q = e.getText().toString().trim().toLowerCase();
+                boolean content = isi.isChecked();
+                if (q.isEmpty()) return;
+                m.run("Mencari (Batal = tampilkan hasil sementara)", () -> {
+                    List<File> found = new ArrayList<>();
+                    find(root, q, content, found);
+                    m.runOnUiThread(() -> hits(root, found));
+                });
+            }).show();
+    }
+    void find(File dir, String q, boolean content, List<File> found) {
+        File[] fs = dir.listFiles();
+        if (fs == null) return;
+        Arrays.sort(fs);
+        for (File f : fs) {
+            if (m.cancel || found.size() >= 500) return;
+            String n = f.getName();
+            if (n.equals(TRASH) || (!m.hidden && n.startsWith("."))) continue;
+            if (n.toLowerCase().contains(q) || (content && f.isFile() && has(f, q))) found.add(f);
+            if (f.isDirectory() && !MainActivity.canonical(f).isEmpty()) find(f, q, content, found);
+        }
+    }
+    boolean has(File f, String q) {
+        if (f.length() > 1048576 || !f.getName().toLowerCase().matches(".*\\.(txt|md|json|xml|yml|yaml|java|kt|js|ts|html|css|py|c|cpp|h|sh|gradle|properties|ini|conf|log|csv)")) return false;
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(new FileInputStream(f), "UTF-8"))) {
+            for (String line; !m.cancel && (line = in.readLine()) != null; )
+                if (line.toLowerCase().contains(q)) return true;
+        } catch (IOException ignored) { }
+        return false;
+    }
+    void hits(File root, List<File> found) {
+        if (found.isEmpty()) { m.toast("Tidak ditemukan"); return; }
+        String[] a = new String[found.size()];
+        for (int i = 0; i < a.length; i++)
+            a[i] = (found.get(i).isDirectory() ? "📁 " : "📄 ") + found.get(i).getPath().substring(root.getPath().length() + 1);
+        AlertDialog dlg = dialog(a.length + (a.length >= 500 ? "+" : "") + " hasil · tekan lama: ke lokasi")
+            .setItems(a, (d, i) -> {
+                File f = found.get(i);
+                if (f.isDirectory()) show(f); else m.openFile(f);
+            }).setNegativeButton("Tutup", null).show();
+        dlg.getListView().setOnItemLongClickListener((x, v, i, id) -> {
+            dlg.dismiss();
+            show(found.get(i).getParentFile());
+            return true;
+        });
+    }
+    void show(File dir) { m.active.dir = dir; m.active.zip = null; m.active.index = null; m.active.prefix = ""; m.go(m.active); }
+
     // ---------- ukuran folder ----------
     void sizes(File dir) {
         m.run("Menghitung ukuran", () -> {
